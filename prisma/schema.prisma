@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Represents a connected integration (like a Kombo "integration")
+model Connection {
+  id           String     @id @default(cuid())
+  provider     String     // "bamboohr" | "personio" | "workday"
+  externalId   String     // ID in the external system
+  status       String     @default("active") // "active" | "error" | "disconnected"
+  lastSyncedAt DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  employees    Employee[]
+
+  @@unique([provider, externalId])
+}
+
+/// Unified employee model — same shape regardless of source provider
+model Employee {
+  id              String      @id @default(cuid())
+  remoteId        String      // ID in the original provider
+  provider        String      // Source provider name
+  firstName       String
+  lastName        String
+  email           String
+  jobTitle        String?
+  department      String?
+  employmentType  String?     // "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERN"
+  employmentStatus String?    // "ACTIVE" | "INACTIVE" | "TERMINATED"
+  startDate       DateTime?
+  terminationDate DateTime?
+  managerId       String?     // remoteId of the manager in the same provider
+  workLocation    String?
+  rawData         String      // Original provider response (JSON) for debugging
+  connectionId    String
+  connection      Connection  @relation(fields: [connectionId], references: [id])
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@unique([provider, remoteId])
+  @@index([connectionId])
+  @@index([provider])
+}

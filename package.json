@@ -1,0 +1,32 @@
+{
+  "name": "unified-hr-api",
+  "version": "1.0.0",
+  "description": "A mini unified API that normalizes employee data from multiple HR providers into a single schema — inspired by how Kombo.dev works.",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "tsx src/seed.ts",
+    "setup": "npm run db:generate && npm run db:push && npm run db:seed",
+    "lint": "eslint src/ --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["unified-api", "hr", "integrations", "typescript", "prisma"],
+  "author": "Abhishek Rahul",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^5.20.0",
+    "express": "^4.21.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.0.0",
+    "prisma": "^5.20.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
